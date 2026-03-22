@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIでX投稿を仕組み化する5ステップ | @kurotan_ai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Design System — Dark x Gold Tech Brand
+   ============================================================ */
+:root {
+  --bg-primary: #1a1a2e;
+  --bg-card: #2a2a3e;
+  --gold: #f0c040;
+  --gold-dim: rgba(240, 192, 64, 0.3);
+  --gold-glow: rgba(240, 192, 64, 0.15);
+  --white: #ffffff;
+  --white-muted: rgba(255, 255, 255, 0.7);
+  --red: #ff4444;
+  --green: #44cc44;
+  --font-main: 'Noto Sans JP', 'Hiragino Kaku Gothic Pro', 'Meiryo', sans-serif;
+  --page-width: 210mm;
+  --page-height: 297mm;
+  --page-padding: 50px;
+  --mobile-padding: 24px;
+  --radius-md: 12px;
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4), 0 1px 4px rgba(0, 0, 0, 0.3);
+  --shadow-glow: 0 0 30px rgba(240, 192, 64, 0.08);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-main); background: #111122; color: var(--white); line-height: 1.8; margin: 0; padding: 0; }
+
+.print-instruction {
+  position: sticky; top: 0; z-index: 9999;
+  background: linear-gradient(135deg, #1a1a2e, #2a2a3e);
+  color: #e0e0e0; text-align: center;
+  padding: 14px 16px; font-size: 14px;
+  border-bottom: 2px solid var(--gold);
+}
+.print-instruction span { color: var(--gold); font-weight: 700; }
+
+.page {
+  width: var(--page-width); min-height: var(--page-height);
+  margin: 24px auto; padding: var(--page-padding);
+  background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(circle at 20% 80%, rgba(240,192,64,0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(240,192,64,0.03) 0%, transparent 50%),
+    radial-gradient(rgba(240,192,64,0.04) 1px, transparent 1px),
+    radial-gradient(rgba(240,192,64,0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+  background-position: 0 0, 0 0, 0 0, 15px 15px;
+  position: relative; page-break-after: always; overflow: hidden;
+  box-shadow: 0 4px 40px rgba(0,0,0,0.5);
+}
+.page::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    linear-gradient(90deg, transparent 49.5%, rgba(240,192,64,0.015) 49.5%, rgba(240,192,64,0.015) 50.5%, transparent 50.5%),
+    linear-gradient(0deg, transparent 49.5%, rgba(240,192,64,0.015) 49.5%, rgba(240,192,64,0.015) 50.5%, transparent 50.5%);
+  background-size: 60px 60px; pointer-events: none; z-index: 0;
+}
+.page > * { position: relative; z-index: 1; }
+
+.page-cover { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 60px; }
+.page-cover::after {
+  content: ''; position: absolute; top: 50%; left: 50%; width: 500px; height: 500px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(240,192,64,0.06) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+
+.page-content { display: flex; flex-direction: column; }
+
+.section-title {
+  font-size: 28px; font-weight: 700; color: var(--gold);
+  margin-bottom: 20px; padding-bottom: 12px;
+  border-bottom: 2px solid var(--gold-dim);
+  letter-spacing: 0.02em; line-height: 1.4;
+}
+.section-title::before {
+  content: ''; display: inline-block; width: 6px; height: 28px;
+  background: var(--gold); border-radius: 3px;
+  margin-right: 14px; vertical-align: middle;
+  box-shadow: 0 0 12px rgba(240,192,64,0.4);
+}
+
+.body-text { font-size: 15.5px; font-weight: 400; color: var(--white); line-height: 1.85; margin-bottom: 16px; }
+.body-text strong { color: var(--gold); font-weight: 700; }
+
+.prompt-box {
+  background: var(--bg-card); border-left: 4px solid var(--gold);
+  border-radius: var(--radius-md); padding: 22px 26px;
+  margin: 18px 0; font-size: 14.5px; line-height: 1.9;
+  color: var(--white); box-shadow: var(--shadow-card), var(--shadow-glow);
+  position: relative; overflow: hidden;
+}
+.prompt-box::before {
+  content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(135deg, rgba(240,192,64,0.03) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.highlight-gold { color: var(--gold); font-weight: 700; }
+.highlight-red { color: var(--red); font-weight: 700; }
+.highlight-green { color: var(--green); font-weight: 700; }
+
+.divider {
+  border: none; height: 1px; margin: 28px 0;
+  background: linear-gradient(90deg, transparent 0%, var(--gold-dim) 20%, var(--gold) 50%, var(--gold-dim) 80%, transparent 100%);
+  opacity: 0.6;
+}
+
+.page-number {
+  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+  font-size: 13px; font-weight: 500; color: var(--white-muted); letter-spacing: 0.15em; z-index: 2;
+}
+.page-number::before, .page-number::after { content: '\2014'; margin: 0 10px; color: var(--gold-dim); }
+
+.brand-footer {
+  position: absolute; bottom: 28px; right: var(--page-padding);
+  font-size: 12px; font-weight: 500; color: var(--gold);
+  letter-spacing: 0.08em; opacity: 0.6; z-index: 2;
+}
+.brand-footer::before {
+  content: ''; display: inline-block; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--gold); margin-right: 8px;
+  vertical-align: middle; opacity: 0.5;
+}
+
+.step-circle {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, #d4a017, #f5c842);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold; font-size: 18px; color: #0a0a0a; flex-shrink: 0;
+}
+.step-circle-sm {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, #d4a017, #f5c842);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold; font-size: 14px; color: #0a0a0a; flex-shrink: 0;
+}
+
+.check-card {
+  background: rgba(42, 42, 62, 0.7); border-radius: 12px;
+  padding: 20px 24px; margin: 12px 0;
+  border: 1px solid rgba(240, 192, 64, 0.2);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+.fail-card {
+  background: var(--bg-card); border-left: 4px solid var(--red);
+  border-radius: 12px; padding: 22px 26px;
+}
+
+.badge-important {
+  display: inline-block;
+  background: linear-gradient(135deg, #d4a017, #f5c842);
+  color: #0a0a0a; font-size: 12px; font-weight: 900;
+  padding: 4px 14px; border-radius: 100px;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 16px rgba(240,192,64,0.4);
+}
+
+/* ============================================================
+   Mobile Slide Mode
+   ============================================================ */
+@media (max-width: 768px) {
+  body {
+    overflow: hidden; height: 100vh; height: 100dvh;
+    background: var(--bg-primary);
+  }
+  .print-instruction { display: none; }
+  .page {
+    width: 100vw; min-height: 100vh; min-height: 100dvh;
+    height: 100vh; height: 100dvh;
+    margin: 0; padding: var(--mobile-padding);
+    padding-bottom: 70px;
+    box-shadow: none;
+    position: absolute; top: 0; left: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    background-size: 100% 100%, 100% 100%, 20px 20px, 20px 20px;
+  }
+  .page::before { background-size: 40px 40px; }
+  .page.slide-hidden { display: none; }
+  .page.slide-active { display: flex; }
+  .page-cover { padding: 40px var(--mobile-padding); min-height: 100vh; min-height: 100dvh; }
+  .page-cover h1 { font-size: 24px !important; }
+  .page-cover p { font-size: 14px !important; }
+  .section-title { font-size: 22px; margin-bottom: 14px; padding-bottom: 10px; }
+  .section-title::before { width: 4px; height: 22px; margin-right: 10px; }
+  .body-text { font-size: 14px; line-height: 1.8; margin-bottom: 12px; }
+  .prompt-box { padding: 16px 18px; margin: 12px 0; font-size: 13px; line-height: 1.8; }
+  .check-card { padding: 16px 18px; margin: 10px 0; }
+  .fail-card { padding: 16px 18px; }
+  .step-circle { width: 38px; height: 38px; font-size: 16px; }
+  .step-circle-sm { width: 28px; height: 28px; font-size: 12px; }
+  .divider { margin: 18px 0; }
+  .page-number { display: none; }
+  .brand-footer { display: none; }
+
+  /* Slide navigation */
+  .slide-nav {
+    display: flex !important;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(0deg, rgba(26,26,46,0.98) 0%, rgba(26,26,46,0.9) 100%);
+    padding: 12px 20px; z-index: 9999;
+    align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--gold-dim);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .slide-nav button {
+    background: var(--bg-card); border: 1px solid var(--gold-dim);
+    color: var(--gold); font-size: 14px; font-weight: 700;
+    padding: 10px 20px; border-radius: 8px; cursor: pointer;
+    font-family: var(--font-main);
+    min-width: 60px;
+    transition: background 0.2s;
+  }
+  .slide-nav button:active { background: rgba(240,192,64,0.15); }
+  .slide-nav button:disabled { opacity: 0.3; }
+  .slide-dots {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .slide-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold-dim); transition: all 0.3s;
+  }
+  .slide-dot.active {
+    background: var(--gold); width: 10px; height: 10px;
+    box-shadow: 0 0 8px rgba(240,192,64,0.5);
+  }
+  .slide-counter {
+    color: var(--white-muted); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body { background: none; margin: 0; padding: 0; }
+  .print-instruction { display: none !important; }
+  .page {
+    margin: 0; width: 210mm; height: 297mm; min-height: 297mm;
+    page-break-after: always; break-after: page;
+    page-break-inside: avoid; break-inside: avoid;
+    box-shadow: none;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    box-shadow: none !important;
+  }
+  svg { shape-rendering: geometricPrecision; }
+  h1,h2,h3,h4,h5,h6 { page-break-after: avoid; break-after: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="print-instruction">
+  <span>PDF</span>で保存するには: <span>Ctrl + P</span> (Mac: <span>Cmd + P</span>) &rarr; 送信先: <span>PDFに保存</span> &rarr; 余白: <span>なし</span>
+</div>
+
+<!-- Slide navigation (mobile only) -->
+<div class="slide-nav" style="display:none;">
+  <button id="prevBtn" onclick="prevSlide()" disabled>&larr;</button>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+    <div class="slide-dots" id="slideDots"></div>
+    <span class="slide-counter" id="slideCounter">1 / 12</span>
+  </div>
+  <button id="nextBtn" onclick="nextSlide()">&rarr;</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- COVER                                                         -->
+<!-- ============================================================ -->
+<div class="page page-cover">
+
+  <svg width="400" height="100" viewBox="0 0 400 100" style="margin-bottom:20px;opacity:0.7;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="circuitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#b8860b;stop-opacity:0.3"/>
+        <stop offset="50%" style="stop-color:#ffd700;stop-opacity:0.8"/>
+        <stop offset="100%" style="stop-color:#b8860b;stop-opacity:0.3"/>
+      </linearGradient>
+      <filter id="circuitGlow"><feGaussianBlur stdDeviation="1.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <g stroke="url(#circuitGrad)" stroke-width="1.2" fill="none" filter="url(#circuitGlow)">
+      <line x1="0" y1="30" x2="120" y2="30"/><line x1="140" y1="30" x2="260" y2="30"/><line x1="280" y1="30" x2="400" y2="30"/>
+      <line x1="40" y1="70" x2="160" y2="70"/><line x1="180" y1="70" x2="360" y2="70"/>
+      <line x1="120" y1="30" x2="140" y2="50"/><line x1="260" y1="30" x2="280" y2="50"/>
+      <line x1="160" y1="70" x2="180" y2="50"/><line x1="60" y1="20" x2="90" y2="50"/>
+      <line x1="310" y1="20" x2="340" y2="50"/><line x1="200" y1="10" x2="200" y2="40"/>
+      <circle cx="120" cy="30" r="3" fill="#ffd700"/><circle cx="260" cy="30" r="3" fill="#ffd700"/>
+      <circle cx="160" cy="70" r="3" fill="#ffd700"/><circle cx="200" cy="40" r="3" fill="#ffd700"/>
+      <circle cx="90" cy="50" r="2.5" fill="#ffd700"/><circle cx="340" cy="50" r="2.5" fill="#ffd700"/>
+    </g>
+  </svg>
+
+  <svg width="80" height="80" viewBox="0 0 80 80" style="margin-bottom:28px;" xmlns="http://www.w3.org/2000/svg">
+    <defs><filter id="catGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feFlood flood-color="#ffd700" flood-opacity="0.6" result="color"/><feComposite in="color" in2="blur" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g filter="url(#catGlow)">
+      <path d="M28,68 C28,68 28,52 30,46 C32,40 32,36 34,32 C34,28 30,18 28,12 L28,10 L32,8 L36,14 C38,16 40,18 40,20 C40,18 42,16 44,14 L48,8 L52,10 L52,12 C50,18 46,28 46,32 C48,36 48,40 50,46 C52,52 52,68 52,68 C52,70 50,72 40,72 C30,72 28,70 28,68 Z" fill="#1a1a2e" stroke="#ffd700" stroke-width="1.8"/>
+      <path d="M31,15 L34,20 L29,18 Z" fill="#ffd700" opacity="0.3"/>
+      <path d="M49,15 L46,20 L51,18 Z" fill="#ffd700" opacity="0.3"/>
+      <ellipse cx="36" cy="28" rx="2.2" ry="2.8" fill="#ffd700" opacity="0.9"/>
+      <ellipse cx="44" cy="28" rx="2.2" ry="2.8" fill="#ffd700" opacity="0.9"/>
+      <path d="M39,33 L41,33 L40,35 Z" fill="#ffd700" opacity="0.5"/>
+      <path d="M52,62 C56,58 60,50 58,42 C57,38 54,36 52,38" fill="none" stroke="#ffd700" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="22" y1="30" x2="34" y2="32" stroke="#ffd700" stroke-width="0.6" opacity="0.5"/>
+      <line x1="22" y1="34" x2="34" y2="34" stroke="#ffd700" stroke-width="0.6" opacity="0.5"/>
+      <line x1="46" y1="32" x2="58" y2="30" stroke="#ffd700" stroke-width="0.6" opacity="0.5"/>
+      <line x1="46" y1="34" x2="58" y2="34" stroke="#ffd700" stroke-width="0.6" opacity="0.5"/>
+    </g>
+  </svg>
+
+  <h1 style="font-size:30px;font-weight:900;color:#ffd700;margin:0 0 12px 0;letter-spacing:2px;text-shadow:0 0 20px rgba(255,215,0,0.4);line-height:1.4;">
+    AIでX投稿を仕組み化する<br>5ステップ
+  </h1>
+  <p style="font-size:18px;font-weight:700;color:#ffffff;margin:0 0 14px 0;letter-spacing:3px;">作る &rarr; 予約する &rarr; 数字を見る &rarr; 直す &rarr; 回す</p>
+  <p style="font-size:14px;color:rgba(255,255,255,0.75);margin:0 0 32px 0;letter-spacing:1px;">全部今日からできます。コピペだけ。</p>
+  <div style="width:120px;height:1px;background:linear-gradient(90deg,transparent,#ffd700,transparent);margin:0 0 36px 0;"></div>
+  <p style="font-size:16px;font-weight:600;color:#ffd700;margin:0 0 20px 0;letter-spacing:2px;text-shadow:0 0 12px rgba(255,215,0,0.35);">@kurotan_ai</p>
+  <span style="display:inline-block;padding:6px 24px;border:1.5px solid #ffd700;border-radius:50px;font-size:12px;font-weight:700;color:#ffd700;letter-spacing:3px;background:rgba(255,215,0,0.06);">無料配布</span>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 1: はじめに                                               -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title">これを作った理由</h2>
+  <div class="divider"></div>
+  <p class="body-text">
+    正直に言います。<br><br>
+    自分がAIでX投稿を始めたとき、<br>
+    毎日こうやってました。<br><br>
+    ・ネタを考える<br>
+    ・AIに文章を作らせる<br>
+    ・自分の言葉に直す<br>
+    ・投稿する<br>
+    ・反応を確認する<br>
+    ・次に活かす<br><br>
+    全部手動。1日1時間くらいかかってた。<br><br>
+    3日でしんどくなりました。<br><br>
+    でも、1つずつ仕組みにしていったら<br>
+    <span class="highlight-gold">今は1日15分で回ってます。</span><br><br>
+    この資料は、その仕組みの作り方を<br>
+    <span class="highlight-gold">「今日からできる順番」</span>で並べたものです。<br><br>
+    Step 1から順番にやるだけ。<br>
+    難しいことはゼロです。
+  </p>
+  <div class="page-number">1</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 2: 全体の流れ                                             -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title">全体の流れ &mdash; 5ステップ</h2>
+  <div class="divider"></div>
+  <div style="margin: 36px 0; display: flex; flex-direction: column; gap: 26px;">
+    <div style="display:flex;align-items:center;gap:20px;"><div class="step-circle">1</div><span class="body-text" style="margin:0;">AIに投稿を作らせる <span class="highlight-gold">(10分)</span></span></div>
+    <div style="display:flex;align-items:center;gap:20px;"><div class="step-circle">2</div><span class="body-text" style="margin:0;">予約投稿する <span class="highlight-gold">(2分)</span></span></div>
+    <div style="display:flex;align-items:center;gap:20px;"><div class="step-circle">3</div><span class="body-text" style="margin:0;">数字を見る <span class="highlight-gold">(3分)</span></span></div>
+    <div style="display:flex;align-items:center;gap:20px;"><div class="step-circle">4</div><span class="body-text" style="margin:0;">1つだけ変える <span class="highlight-gold">(5分)</span></span></div>
+    <div style="display:flex;align-items:center;gap:20px;"><div class="step-circle">5</div><span class="body-text" style="margin:0;">1週間続ける <span class="highlight-gold">(毎日20分)</span></span></div>
+  </div>
+
+  <div style="text-align:center;margin:20px 0;">
+    <span style="font-size:13px;border:1px solid var(--gold-dim);border-radius:20px;padding:6px 20px;color:var(--gold);">Step 5 が終わったら Step 1 に戻る &rarr; ループ</span>
+  </div>
+
+  <div class="divider"></div>
+  <p class="body-text" style="text-align:center;">
+    全部今日からできます。<br>
+    1つずつ説明します。
+  </p>
+  <div class="page-number">2</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 3: Step 1                                                -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title"><div style="display:flex;align-items:center;gap:16px;"><div class="step-circle">1</div> AIに投稿を作らせる <span class="highlight-gold">(10分)</span></div></h2>
+  <div class="divider"></div>
+  <p class="body-text">
+    まずは1投稿を作る。<br>
+    以下をAI (ChatGPT、Claude、Geminiなど) にコピペしてください。
+  </p>
+
+  <div class="prompt-box">
+    <p class="body-text" style="margin:0 0 16px 0;font-weight:bold;"><span class="highlight-gold">【コピペ用プロンプト】</span></p>
+    <p class="body-text" style="margin:0;line-height:1.9;">
+      X (Twitter) の投稿を作りたいです。<br><br>
+      ・テーマ: <span class="highlight-gold">[自分の体験を1行で書く]</span><br>
+      ・型: 最初に失敗や気づき &rarr; 変化 &rarr; 最後に問いかけ<br>
+      ・文字数: 140文字以内<br>
+      ・トーン: 友達に話すように。堅い言葉は使わない<br>
+      ・1文は短く (30文字以内)<br>
+      ・改行を多めに<br>
+      ・3パターン出してください
+    </p>
+  </div>
+
+  <p class="body-text">
+    テーマの例:<br>
+    ・「AIに丸投げしたら全然使えない文章が来た」<br>
+    ・「ChatGPT使い始めて一番驚いたこと」<br>
+    ・「AIに要約させたら元の文章より長くなった」<br><br>
+    3パターン出てくるので、<br>
+    <span class="highlight-gold">一番「自分っぽいな」と思うものを選ぶ。</span>
+  </p>
+
+  <div class="check-card">
+    <p class="body-text" style="margin:0;">
+      <span class="highlight-gold">最後に必ずやること: 自分の言葉に直す</span><br><br>
+      <span class="highlight-red">「活用する」</span> &rarr; <span class="highlight-gold">「使う」</span>
+      <span class="highlight-red">「効率化」</span> &rarr; <span class="highlight-gold">「早く終わる」</span><br>
+      <span class="highlight-red">「最適化」</span> &rarr; <span class="highlight-gold">「ちょうどよくする」</span><br><br>
+      <span style="font-size:13px;color:rgba(255,255,255,0.6);">友達に話すとき使わない言葉は全部変える。これだけでAIっぽさが消える。</span>
+    </p>
+  </div>
+
+  <div class="page-number">3</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 4: Step 1 Before/After                                   -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title">Step 1 の実例</h2>
+  <p class="highlight-gold" style="font-size:16px;margin:-6px 0 6px 0;font-weight:600;">AIの文章を自分の言葉に直す</p>
+  <div class="divider"></div>
+
+  <div style="background:rgba(42,42,62,0.7);border-radius:12px;padding:22px;margin:14px 0;border-left:4px solid #ff4444;box-shadow:0 4px 24px rgba(0,0,0,0.3);">
+    <p style="margin:0 0 12px;font-weight:bold;font-size:15px;"><span class="highlight-red">&#x274C; AIが出した文章</span></p>
+    <p class="body-text" style="margin:0;line-height:2;font-size:14.5px;">
+      AIを活用することで、日常業務における<br>
+      効率化を実現することが可能です。<br>
+      特に文章作成においては、<br>
+      適切なプロンプトを設定することで<br>
+      高品質なアウトプットを得ることができます。<br>
+      まずは基本的な活用法から始めてみましょう。
+    </p>
+  </div>
+
+  <div style="font-size:13.5px;line-height:1.8;color:rgba(255,255,255,0.75);margin:8px 0;padding-left:8px;">
+    <div><span class="highlight-gold">チェック1</span> &rarr; 「活用する」「効率化」「アウトプット」= 普段使わない</div>
+    <div><span class="highlight-gold">チェック2</span> &rarr; 自分の体験がゼロ</div>
+    <div><span class="highlight-gold">チェック3</span> &rarr; 最初の1行が退屈</div>
+  </div>
+
+  <p class="highlight-gold" style="text-align:center;font-size:18px;margin:10px 0;font-weight:bold;">&darr; 自分の言葉に直す</p>
+
+  <div style="background:rgba(42,42,62,0.7);border-radius:12px;padding:22px;margin:10px 0;border-left:4px solid #44cc44;box-shadow:0 4px 24px rgba(0,0,0,0.3);">
+    <p style="margin:0 0 12px;font-weight:bold;font-size:15px;"><span class="highlight-green">&#x2B55; 自分の言葉にした文章</span></p>
+    <p class="body-text" style="margin:0;line-height:2;font-size:14.5px;">
+      AIに丸投げしたら、全然使えない文章が来た。<br><br>
+      「やっぱダメか」って思ったけど、<br>
+      聞き方を変えたら別物になった。<br><br>
+      やったのは「カジュアルに、3行で」って<br>
+      一言足しただけ。<br><br>
+      難しいことはマジでゼロだった。
+    </p>
+  </div>
+
+  <div class="divider" style="margin:16px 0;"></div>
+
+  <p class="body-text" style="text-align:center;line-height:2;">
+    <span class="highlight-gold">これで投稿1本が完成。</span><br>
+    次は「投稿する作業」も楽にする。
+  </p>
+  <div class="page-number">4</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 5: Step 2                                                -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title"><div style="display:flex;align-items:center;gap:16px;"><div class="step-circle">2</div> 予約投稿する <span class="highlight-gold">(2分)</span></div></h2>
+  <div class="divider"></div>
+  <p class="body-text">
+    投稿文ができたら、すぐ投稿しなくていい。<br>
+    <span class="highlight-gold">予約しておけば、あとは勝手に投稿される。</span>
+  </p>
+
+  <div class="check-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <div class="step-circle-sm">1</div>
+      <span style="font-size:16px;font-weight:700;color:#f0c040;">Xの投稿画面を開く</span>
+    </div>
+    <p class="body-text" style="margin:0;padding-left:44px;font-size:14.5px;">
+      PC版がおすすめ。コピペしやすい。
+    </p>
+  </div>
+
+  <div class="check-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <div class="step-circle-sm">2</div>
+      <span style="font-size:16px;font-weight:700;color:#f0c040;">投稿文を貼り付ける</span>
+    </div>
+    <p class="body-text" style="margin:0;padding-left:44px;font-size:14.5px;">
+      Step 1で作った投稿文をそのままペースト。
+    </p>
+  </div>
+
+  <div class="check-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <div class="step-circle-sm">3</div>
+      <span style="font-size:16px;font-weight:700;color:#f0c040;">カレンダーアイコンを押して日時を設定</span>
+    </div>
+    <p class="body-text" style="margin:0;padding-left:44px;font-size:14.5px;">
+      投稿ボタンの横にあるカレンダーマーク。<br>
+      日時を選んで「確認する」を押すだけ。
+    </p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="prompt-box">
+    <p class="body-text" style="margin:0;">
+      <span class="highlight-gold">おすすめ投稿時間:</span><br><br>
+      ・<span class="highlight-gold">7:00</span> &mdash; 朝の通勤・準備タイム<br>
+      ・<span class="highlight-gold">12:00</span> &mdash; 昼休み<br>
+      ・<span class="highlight-gold">20:00</span> &mdash; 夜のリラックスタイム<br><br>
+      <span style="font-size:13px;color:rgba(255,255,255,0.6);">まずは1日1投稿。慣れたら2投稿。<br>日曜にまとめて1週間分を予約しておくと楽。</span>
+    </p>
+  </div>
+
+  <p class="body-text" style="text-align:center;">
+    <span class="highlight-gold">まとめて作って、まとめて予約。</span><br>
+    毎日投稿画面を開かなくてよくなる。
+  </p>
+
+  <div class="page-number">5</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 6: Step 3                                                -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title"><div style="display:flex;align-items:center;gap:16px;"><div class="step-circle">3</div> 数字を見る <span class="highlight-gold">(3分)</span></div></h2>
+  <div class="divider"></div>
+  <p class="body-text">
+    投稿したら、翌日に数字を確認する。<br>
+    見る場所は1つだけ。<br><br>
+    <span class="highlight-gold">Xの投稿アナリティクス。</span><br>
+    投稿の右下のグラフマークを押すだけ。
+  </p>
+
+  <div class="divider"></div>
+  <p class="body-text" style="font-weight:bold;font-size:17px;">
+    <span class="highlight-gold">見る数字は3つだけ。</span>
+  </p>
+
+  <div style="display:flex;flex-direction:column;gap:16px;margin:20px 0;">
+    <div class="prompt-box" style="display:flex;gap:18px;align-items:flex-start;">
+      <div class="step-circle" style="width:40px;height:40px;font-size:14px;">imp</div>
+      <div>
+        <p class="body-text" style="margin:0;">
+          <span class="highlight-gold" style="font-weight:bold;">表示回数 (インプレッション)</span><br>
+          何人に見られたか。<br>
+          <span style="font-size:13px;color:rgba(255,255,255,0.6);">まずは100を目指す。</span>
+        </p>
+      </div>
+    </div>
+    <div class="prompt-box" style="display:flex;gap:18px;align-items:flex-start;">
+      <div class="step-circle" style="width:40px;height:40px;font-size:14px;">&#x2665;</div>
+      <div>
+        <p class="body-text" style="margin:0;">
+          <span class="highlight-gold" style="font-weight:bold;">いいね数</span><br>
+          共感されたか。<br>
+          <span style="font-size:13px;color:rgba(255,255,255,0.6);">表示回数の3%以上あれば良い投稿。</span>
+        </p>
+      </div>
+    </div>
+    <div class="prompt-box" style="display:flex;gap:18px;align-items:flex-start;">
+      <div class="step-circle" style="width:40px;height:40px;font-size:14px;">&#x1F464;</div>
+      <div>
+        <p class="body-text" style="margin:0;">
+          <span class="highlight-gold" style="font-weight:bold;">プロフィールクリック</span><br>
+          「この人は誰？」と思われたか。<br>
+          <span style="font-size:13px;color:rgba(255,255,255,0.6);">これが出たらフォローに近い。一番大事。</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="prompt-box">
+    <p class="body-text" style="margin:0;">
+      <span class="highlight-gold">【記録テンプレ】メモ帳に貼っておく</span><br><br>
+      3/22 朝投稿「AIに丸投げした話」<br>
+      imp: ___　いいね: ___　プロフ: ___<br>
+      気づき: _______________
+    </p>
+  </div>
+
+  <div class="page-number">6</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 7: Step 4                                                -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="step-circle">4</div> 1つだけ変える <span class="highlight-gold">(5分)</span>
+      <span class="badge-important">最重要</span>
+    </div>
+  </h2>
+  <div class="divider"></div>
+  <p class="body-text">
+    <span class="highlight-gold" style="font-size:17px;">数字を見たら、次の投稿で1つだけ変える。</span><br><br>
+    全部変えない。1つだけ。<br>
+    そうしないと「何が効いたか」がわからなくなる。
+  </p>
+
+  <div style="background:rgba(42,42,62,0.7);border-radius:12px;padding:22px;margin:18px 0;border:1px solid rgba(240,192,64,0.2);box-shadow:0 4px 24px rgba(0,0,0,0.3);">
+    <p style="margin:0 0 14px;font-weight:bold;font-size:15px;"><span class="highlight-gold">実際に自分が変えてきたこと</span></p>
+    <div style="display:flex;flex-direction:column;gap:14px;font-size:14.5px;">
+      <div>
+        <span class="highlight-red">impが低い（50以下）</span><br>
+        &rarr; <span class="highlight-gold">最初の1行を変えた。</span> 退屈な出だしを体験談に。<br>
+        <span style="color:rgba(255,255,255,0.5);font-size:13px;">結果: imp 30 &rarr; 227</span>
+      </div>
+      <div>
+        <span class="highlight-red">いいねが0</span><br>
+        &rarr; <span class="highlight-gold">「自分もそうだった」を1行入れた。</span><br>
+        <span style="color:rgba(255,255,255,0.5);font-size:13px;">結果: いいね0 &rarr; 6</span>
+      </div>
+      <div>
+        <span class="highlight-red">プロフクリックが0</span><br>
+        &rarr; <span class="highlight-gold">名前を「何してる人か」わかるものに変えた。</span><br>
+        <span style="color:rgba(255,255,255,0.5);font-size:13px;">結果: プロフクリック0 &rarr; 3</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <p class="body-text">
+    大事なのは<span class="highlight-gold">「感覚」じゃなくて「数字」で判断する</span>こと。<br><br>
+    「なんとなく良さそう」で続けると、<br>
+    伸びない投稿を量産することになる。<br><br>
+    数字を見て、1つ変える。<br>
+    これだけで投稿の質が毎週上がっていく。
+  </p>
+
+  <div class="page-number">7</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 8: Step 5                                                -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title"><div style="display:flex;align-items:center;gap:16px;"><div class="step-circle">5</div> 1週間続ける <span class="highlight-gold">(毎日20分)</span></div></h2>
+  <div class="divider"></div>
+  <p class="body-text">
+    Step 1-4を1週間やるだけ。<br>
+    <span class="highlight-gold">1日のスケジュールはこれだけ。</span>
+  </p>
+
+  <div style="display:flex;flex-direction:column;gap:18px;margin:24px 0;">
+    <div class="prompt-box" style="display:flex;gap:18px;align-items:flex-start;">
+      <div class="step-circle" style="width:40px;height:40px;font-size:17px;">朝</div>
+      <div><p class="body-text" style="margin:0;"><span class="highlight-gold" style="font-weight:bold;">昨日の数字を確認 (3分)</span><br>メモ帳に記録する</p></div>
+    </div>
+    <div class="prompt-box" style="display:flex;gap:18px;align-items:flex-start;">
+      <div class="step-circle" style="width:40px;height:40px;font-size:17px;">昼</div>
+      <div><p class="body-text" style="margin:0;"><span class="highlight-gold" style="font-weight:bold;">他の人の投稿にリプを3件 (10分)</span><br>同じジャンルの人の投稿に感想を書く<br><span style="font-size:13px;color:rgba(255,255,255,0.6);">これがフォロワーが増える一番の近道</span></p></div>
+    </div>
+    <div class="prompt-box" style="display:flex;gap:18px;align-items:flex-start;">
+      <div class="step-circle" style="width:40px;height:40px;font-size:17px;">夜</div>
+      <div><p class="body-text" style="margin:0;"><span class="highlight-gold" style="font-weight:bold;">翌日の投稿を作って予約 (10分)</span><br>Step 1 &rarr; Step 2をやる</p></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="prompt-box">
+    <p class="body-text" style="margin:0;">
+      <span class="highlight-gold">【1週間チェックリスト】</span><br><br>
+      &#x25A2; Day 1: 最初の1投稿を作って予約した<br>
+      &#x25A2; Day 2: 数字を見て記録した<br>
+      &#x25A2; Day 3: 1つだけ変えて投稿した<br>
+      &#x25A2; Day 4: リプを3件やった<br>
+      &#x25A2; Day 5: 「伸びた投稿」と「伸びなかった投稿」を比べた<br>
+      &#x25A2; Day 6: 伸びた方に寄せて投稿を作った<br>
+      &#x25A2; Day 7: 1週間の数字をまとめて振り返った
+    </p>
+  </div>
+
+  <p class="body-text" style="text-align:center;margin-top:12px;">
+    <span class="highlight-gold">この7日間が終わったとき、</span><br>
+    「作る &rarr; 投稿 &rarr; 数字 &rarr; 改善」のループが<br>
+    自分の中にできている。
+  </p>
+
+  <div class="page-number">8</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- BONUS: その先の自動化                                          -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title">BONUS: この先の話</h2>
+  <p class="highlight-gold" style="font-size:16px;margin:-6px 0 6px 0;font-weight:600;">自分はこの5ステップを全部AIで自動にした</p>
+  <div class="divider"></div>
+
+  <p class="body-text">
+    ここまでの5ステップを1週間やると、<br>
+    「毎回同じ作業をしてるな」と気づくはず。<br><br>
+    自分もそうだった。<br><br>
+    だからAIに聞いてみた。<br>
+    <span class="highlight-gold">「この作業、自動にできない？」</span>
+  </p>
+
+  <div style="background:rgba(42,42,62,0.7);border-radius:12px;padding:22px;margin:18px 0;border:1px solid rgba(240,192,64,0.15);box-shadow:0 4px 24px rgba(0,0,0,0.3);">
+    <p style="margin:0 0 16px;font-weight:bold;font-size:15px;"><span class="highlight-gold">今、自動で動いているもの</span></p>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px;">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span style="color:#44cc44;font-size:12px;">&#9679;</span>
+        <span>投稿の自動生成 (AIが下書きを作る)</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span style="color:#44cc44;font-size:12px;">&#9679;</span>
+        <span>自動投稿 (毎日 7:00 / 20:00 に勝手に投稿される)</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span style="color:#44cc44;font-size:12px;">&#9679;</span>
+        <span>数字の自動記録 (imp、いいね、プロフクリックを自動取得)</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span style="color:#44cc44;font-size:12px;">&#9679;</span>
+        <span>レポート生成 (コマンド1つで分析結果が出る)</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:rgba(42,42,62,0.7);border-radius:12px;padding:22px;margin:14px 0;border:1px solid rgba(240,192,64,0.15);box-shadow:0 4px 24px rgba(0,0,0,0.3);">
+    <p style="margin:0 0 16px;font-weight:bold;font-size:15px;"><span class="highlight-gold">今も手動でやっていること</span></p>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px;">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span style="color:#f0c040;font-size:12px;">&#9679;</span>
+        <span>リプ周り (1日10件、15分)</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span style="color:#f0c040;font-size:12px;">&#9679;</span>
+        <span>投稿文の最終チェック (自分の言葉になってるか)</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span style="color:#f0c040;font-size:12px;">&#9679;</span>
+        <span>データを見て方針を決める</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <p class="body-text" style="text-align:center;line-height:2;">
+    コードは1行も自分で書いてない。<br>
+    全部AIに「こういうことがしたい」と伝えただけ。<br><br>
+    <span class="highlight-gold">この仕組みの作り方は、Xで全部公開してます。</span>
+  </p>
+
+  <div class="page-number">BONUS</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 9: よくある失敗                                           -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title">最初にやりがちな失敗 3つ</h2>
+  <div class="divider"></div>
+  <div style="display:flex;flex-direction:column;gap:20px;margin:28px 0;">
+    <div class="fail-card">
+      <p class="body-text" style="margin:0;">
+        <span class="highlight-red" style="font-size:1.05em;">失敗1: AIの文章をそのまま投稿する</span><br><br>
+        &rarr; 読む人は「AIっぽい」と一瞬でわかる<br>
+        &rarr; 「活用」「効率化」「最適化」は全部消す<br><br>
+        <span class="highlight-gold">対策:</span> <span class="highlight-gold">自分が友達に話すとき使わない言葉は全部変える</span>
+      </p>
+    </div>
+    <div class="fail-card">
+      <p class="body-text" style="margin:0;">
+        <span class="highlight-red" style="font-size:1.05em;">失敗2: 数字を見ないで投稿し続ける</span><br><br>
+        &rarr; 伸びない型を繰り返しても伸びない<br>
+        &rarr; 週に1回でもいいから数字を振り返る<br><br>
+        <span class="highlight-gold">対策:</span> <span class="highlight-gold">Step 3の3つの数字だけ見る。全部見なくていい</span>
+      </p>
+    </div>
+    <div class="fail-card">
+      <p class="body-text" style="margin:0;">
+        <span class="highlight-red" style="font-size:1.05em;">失敗3: 完璧を目指して投稿できない</span><br><br>
+        &rarr; 最初の投稿は誰も見てません（本当に）<br>
+        &rarr; 60点でいいから出す。直すのは数字を見てから<br><br>
+        <span class="highlight-gold">対策:</span> <span class="highlight-gold">「下手でも出す」が最強の改善方法</span>
+      </p>
+    </div>
+  </div>
+  <div class="page-number">9</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 10: まとめ                                                -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title">まとめ</h2>
+  <div class="divider"></div>
+  <div style="display:flex;flex-direction:column;gap:20px;margin:28px 0;">
+    <div style="display:flex;align-items:center;gap:16px;"><div class="step-circle">1</div><p class="body-text" style="margin:0;">AIに投稿を作らせる <span class="highlight-gold">(プロンプトをコピペ)</span></p></div>
+    <div style="display:flex;align-items:center;gap:16px;"><div class="step-circle">2</div><p class="body-text" style="margin:0;">予約投稿する <span class="highlight-gold">(日時を設定するだけ)</span></p></div>
+    <div style="display:flex;align-items:center;gap:16px;"><div class="step-circle">3</div><p class="body-text" style="margin:0;">数字を見る <span class="highlight-gold">(3つだけ確認)</span></p></div>
+    <div style="display:flex;align-items:center;gap:16px;"><div class="step-circle">4</div><p class="body-text" style="margin:0;">1つだけ変える <span class="highlight-gold">(数字を見て判断)</span></p></div>
+    <div style="display:flex;align-items:center;gap:16px;"><div class="step-circle">5</div><p class="body-text" style="margin:0;">1週間続ける <span class="highlight-gold">(毎日20分)</span></p></div>
+  </div>
+  <p class="highlight-gold" style="text-align:center;font-size:28px;font-weight:bold;margin:20px 0;">毎日20分。</p>
+  <p class="body-text" style="text-align:center;line-height:2;">
+    これで「作って出すだけ」から<br>
+    「作る &rarr; 出す &rarr; 見る &rarr; 直す」の<br>
+    仕組みができる。
+  </p>
+  <div class="divider"></div>
+  <p class="body-text" style="line-height:2;">
+    自分はこの仕組みを、さらにAIで自動化した。<br><br>
+    投稿の生成も、投稿も、数字の記録も<br>
+    全部AIが勝手にやってくれる。<br><br>
+    その裏側を全部公開してます。
+  </p>
+  <p class="highlight-gold" style="font-weight:bold;margin-top:16px;line-height:1.8;">
+    @kurotan_ai をフォローしておいてください。<br>
+    仕組みの作り方、全部見せます。
+  </p>
+  <div class="page-number">10</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PAGE 11: 最後に                                               -->
+<!-- ============================================================ -->
+<div class="page page-content">
+  <h2 class="section-title">最後に</h2>
+  <div class="divider"></div>
+  <p class="body-text" style="line-height:2.2;margin-top:24px;">
+    この資料は、自分が実際にやってきたことを<br>
+    そのまま書き出したものです。
+  </p>
+  <p class="body-text" style="line-height:2.2;">
+    半年前、AIのことなんて何も知りませんでした。
+  </p>
+  <p class="body-text" style="line-height:2.2;">
+    「プロンプト」って言葉すら知らなかった。
+  </p>
+  <p class="body-text" style="line-height:2.2;">
+    でも、1つずつ仕組みにしていったら<br>
+    今は毎日15分で回ってます。
+  </p>
+  <p class="body-text" style="line-height:2.2;">
+    特別なスキルは何も要らなかった。<br>
+    必要だったのは「やってみること」だけ。
+  </p>
+  <div class="divider"></div>
+  <div class="prompt-box" style="text-align:center;margin:24px 0;">
+    <p class="body-text" style="margin:0;line-height:2;">
+      この資料を見て1投稿作れたら、<br>
+      ぜひその投稿のリンクをDMで送ってください。<br>
+      <span class="highlight-gold">感想もらえるとめちゃくちゃ嬉しいです。</span>
+    </p>
+  </div>
+  <div style="text-align:center;margin-top:44px;">
+    <p class="highlight-gold" style="font-size:26px;font-weight:bold;margin:0;">くろたん (@kurotan_ai)</p>
+    <p class="body-text" style="margin:12px 0 0;font-size:15px;opacity:0.8;">AIで仕組み化する人</p>
+  </div>
+  <div class="page-number">11</div>
+  <div class="brand-footer">@kurotan_ai</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Slide JavaScript (mobile only)                                -->
+<!-- ============================================================ -->
+<script>
+(function() {
+  var pages = document.querySelectorAll('.page');
+  var current = 0;
+  var total = pages.length;
+  var touchStartX = 0;
+  var touchEndX = 0;
+
+  function isMobile() {
+    return window.innerWidth <= 768;
+  }
+
+  function initSlides() {
+    if (!isMobile()) {
+      pages.forEach(function(p) {
+        p.classList.remove('slide-hidden', 'slide-active');
+      });
+      return;
+    }
+    pages.forEach(function(p, i) {
+      if (i === current) {
+        p.classList.add('slide-active');
+        p.classList.remove('slide-hidden');
+      } else {
+        p.classList.add('slide-hidden');
+        p.classList.remove('slide-active');
+      }
+    });
+    updateNav();
+    buildDots();
+  }
+
+  function buildDots() {
+    var dotsContainer = document.getElementById('slideDots');
+    if (!dotsContainer) return;
+    dotsContainer.innerHTML = '';
+    for (var i = 0; i < total; i++) {
+      var dot = document.createElement('div');
+      dot.className = 'slide-dot' + (i === current ? ' active' : '');
+      dotsContainer.appendChild(dot);
+    }
+  }
+
+  function updateNav() {
+    var prevBtn = document.getElementById('prevBtn');
+    var nextBtn = document.getElementById('nextBtn');
+    var counter = document.getElementById('slideCounter');
+    var dots = document.querySelectorAll('.slide-dot');
+
+    if (prevBtn) prevBtn.disabled = current === 0;
+    if (nextBtn) nextBtn.disabled = current === total - 1;
+    if (counter) counter.textContent = (current + 1) + ' / ' + total;
+
+    dots.forEach(function(dot, i) {
+      dot.className = 'slide-dot' + (i === current ? ' active' : '');
+    });
+  }
+
+  function goToSlide(index) {
+    if (index < 0 || index >= total) return;
+    pages[current].classList.remove('slide-active');
+    pages[current].classList.add('slide-hidden');
+    current = index;
+    pages[current].classList.add('slide-active');
+    pages[current].classList.remove('slide-hidden');
+    pages[current].scrollTop = 0;
+    updateNav();
+  }
+
+  window.nextSlide = function() { goToSlide(current + 1); };
+  window.prevSlide = function() { goToSlide(current - 1); };
+
+  // Touch swipe
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    if (!isMobile()) return;
+    touchEndX = e.changedTouches[0].screenX;
+    var diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) {
+        goToSlide(current + 1);
+      } else {
+        goToSlide(current - 1);
+      }
+    }
+  }, { passive: true });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function(e) {
+    if (!isMobile()) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goToSlide(current + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goToSlide(current - 1);
+  });
+
+  // Init on load and resize
+  window.addEventListener('DOMContentLoaded', initSlides);
+  window.addEventListener('resize', initSlides);
+})();
+</script>
+
+</body>
+</html>
